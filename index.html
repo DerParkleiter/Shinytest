@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testphase – Onlinedartshop &amp; Akademie</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f4f6fa;color:#1a202c;line-height:1.5}
+#app{max-width:900px;margin:0 auto;padding:20px}
+.view{display:none}
+.view.active{display:block}
+.card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.06);margin-bottom:20px}
+.wide{max-width:100%}
+h1,h2,h3{margin:0 0 8px}
+.muted{color:#718096;font-size:14px}
+label{display:block;font-weight:600;margin:14px 0 6px;font-size:14px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+button{background:#2563eb;color:#fff;border:none;padding:11px 20px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+button:hover{background:#1d4ed8}
+button.ghost{background:#e2e8f0;color:#1a202c}
+button.ghost:hover{background:#cbd5e1}
+button.danger{background:#fee2e2;color:#b91c1c}
+button.danger:hover{background:#fecaca}
+button:disabled{opacity:.5;cursor:not-allowed}
+.error{color:#ef4444;font-size:14px;margin-top:10px;min-height:20px}
+.ok{color:#10b981;font-size:14px}
+.req{color:#ef4444}
+.opt{color:#a0aec0;font-size:12px;font-weight:400}
+.admin-link{display:block;text-align:center;margin-top:20px;color:#718096;font-size:13px;text-decoration:none}
+.admin-link:hover{color:#2563eb}
+.tag{display:inline-block;background:#e0e7ff;color:#3730a3;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600}
+.user-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.progress-wrap{margin-bottom:24px}
+.progress-label{display:flex;justify-content:space-between;font-size:14px;font-weight:600;margin-bottom:8px}
+.progress-bar{height:16px;background:#e2e8f0;border-radius:20px;overflow:hidden}
+.progress-bar>div{height:100%;background:linear-gradient(90deg,#2563eb,#10b981);border-radius:20px;transition:width .5s ease;width:0}
+.mission-item{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:10px;cursor:pointer;transition:.15s;background:#fff}
+.mission-item:hover{border-color:#2563eb;background:#f8faff;transform:translateX(3px)}
+.mission-item.done{background:#f0fdf4;border-color:#86efac}
+.mission-num{width:34px;height:34px;border-radius:50%;background:#e2e8f0;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.mission-item.done .mission-num{background:#10b981;color:#fff}
+.mission-info{flex:1}
+.mission-title{font-weight:600;font-size:15px}
+.mission-desc{font-size:13px;color:#718096}
+.mission-go{color:#a0aec0;font-size:18px}
+.mission-item.done .mission-go{color:#10b981}
+.feedback-cta{background:linear-gradient(135deg,#ede9fe,#fce7f3);padding:20px;border-radius:14px;text-align:center;margin-top:16px}
+.feedback-cta button{margin-top:10px}
+.feedback-done{background:#f0fdf4;border:1px solid #86efac;padding:16px;border-radius:12px;text-align:center;margin-top:16px;color:#166534;font-weight:600}
+.feedback-locked{background:#f7fafc;border:1px dashed #cbd5e1;padding:14px;border-radius:12px;text-align:center;color:#718096;font-size:14px;margin-top:16px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal.active{display:flex}
+.modal-card{background:#fff;border-radius:16px;padding:28px;max-width:400px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);max-height:90vh;overflow:auto}
+.modal-card button{margin-top:10px}
+.modal-card .ghost{margin-left:8px}
+.tabs{display:flex;gap:8px;margin:16px 0 20px;flex-wrap:wrap}
+.tab{background:#e2e8f0;color:#4a5568;padding:8px 16px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;border:none}
+.tab.active{background:#2563eb;color:#fff}
+.tab:hover:not(.active){background:#cbd5e1}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:24px}
+.stat{background:#f7fafc;border-radius:12px;padding:18px;text-align:center}
+.stat-num{font-size:28px;font-weight:800;color:#2563eb}
+.stat-label{font-size:13px;color:#718096;margin-top:4px}
+.config-box{background:#f7fafc;border-radius:12px;padding:18px;margin-bottom:20px}
+.config-box .row{display:flex;gap:10px;margin:10px 0;align-items:center;flex-wrap:wrap}
+.config-box input,.config-box select{flex:1;min-width:120px}
+.p-item{border:1px solid #e2e8f0;border-radius:12px;margin-bottom:10px;background:#fff;overflow:hidden}
+.p-head{display:flex;justify-content:space-between;align-items:center;padding:14px;gap:10px;flex-wrap:wrap}
+.p-head>div:first-child{flex:1;min-width:200px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.p-meta{font-size:13px;color:#718096;white-space:nowrap}
+.p-detail{padding:0 14px 14px;border-top:1px solid #e2e8f0}
+.p-detail-toggle{padding:0 14px 10px}
+.p-detail-toggle button{font-size:13px;padding:6px 12px}
+.detail-mission{padding:10px 0;border-bottom:1px solid #f0f0f0}
+.detail-mission.pending{color:#a0aec0}
+.detail-fields{font-size:13px;color:#4a5568;margin-top:6px;padding-left:10px}
+.detail-fields .df-label{font-weight:600;color:#2d3748}
+.pending-tag{font-size:11px;background:#f7fafc;color:#a0aec0;padding:2px 8px;border-radius:10px;margin-left:8px}
+.summary-box{background:#f7fafc;border-radius:12px;padding:20px;margin-bottom:16px;max-height:500px;overflow:auto}
+.summary-box pre{white-space:pre-wrap;font-family:'SF Mono',Consolas,monospace;font-size:13px;line-height:1.6;margin:0}
+.stat-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:13px}
+.stat-row>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stat-row>span:last-child{width:44px;text-align:right;font-weight:600}
+.mini-bar{flex:0 0 120px;height:8px;background:#e2e8f0;border-radius:10px;overflow:hidden}
+.mini-bar>div{height:100%;background:#2563eb;border-radius:10px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1a202c;color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;z-index:2000;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.p-edit-name,.p-edit-role{padding:6px 10px;font-size:14px;width:auto}
+.p-edit-name{max-width:200px;flex:1}
+.p-edit-role{max-width:150px}
+.field-editor{border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
+.fe-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fe-row .fe-label{flex:1;min-width:120px}
+.fe-row .fe-type{width:110px;flex:0 0 110px}
+.fe-req-label{display:flex;align-items:center;gap:4px;font-size:13px;white-space:nowrap;margin:0;font-weight:500}
+.fe-req-label input{width:auto}
+.fe-del{background:#fee2e2;color:#b91c1c;padding:6px 12px;border-radius:8px;font-weight:bold;flex-shrink:0}
+.fe-del:hover{background:#fecaca}
+.fe-options{margin-top:8px}
+.mission-edit-form{border:2px solid #2563eb;border-radius:12px;padding:16px;margin-bottom:12px;background:#f8faff}
+.mission-edit-form h3{color:#2563eb;font-size:15px;margin-bottom:12px}
+.edit-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.archive-item{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;margin-top:8px;gap:10px;flex-wrap:wrap}
+.archive-item>div{display:flex;gap:8px;align-items:center}
+.archive-item button{font-size:13px;padding:6px 12px}
+.admin-mission{display:flex;gap:14px;align-items:center;padding:12px;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:8px;background:#fff}
+.admin-mission .mi-title{flex:1;font-weight:600}
+.fb-card{border:1px solid #e2e8f0;border-radius:12px;padding:16px;margin-bottom:12px;background:#fff}
+.fb-card h4{margin:0 0 8px}
+.fb-answer{margin:4px 0;font-size:14px}
+.fb-answer .fb-q{font-weight:600;color:#4a5568}
+.warn-banner{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:14px;border-radius:12px;margin-bottom:16px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- LOGIN -->
+  <div id="view-login" class="view active">
+    <div class="card" style="max-width:440px;margin:40px auto">
+      <h1>🎯 Testphase</h1>
+      <p class="muted">Onlinedartshop &amp; Akademie</p>
+      <div id="supabase-warn" style="display:none" class="warn-banner">
+        ⚠️ Supabase ist noch nicht konfiguriert. Bitte die Anleitung befolgen und <code>SUPABASE_URL</code> + <code>SUPABASE_ANON_KEY</code> im Code eintragen.
+      </div>
+      <label>Testphasen-Nummer</label>
+      <input id="login-phase" type="text" placeholder="z.B. 1">
+      <label>Name</label>
+      <input id="login-name" type="text" placeholder="Dein Name">
+      <label>Rolle</label>
+      <select id="login-role"></select>
+      <button onclick="doLogin()" style="width:100%;margin-top:20px">Starten →</button>
+      <div id="login-error" class="error"></div>
+      <a href="#" class="admin-link" onclick="openAdminModal();return false;">🔒 Adminbereich</a>
+    </div>
+  </div>
+
+  <!-- USER DASHBOARD -->
+  <div id="view-user" class="view">
+    <div class="card">
+      <div class="user-head">
+        <div><h2 id="u-name"></h2><span class="tag" id="u-role"></span></div>
+        <div>
+          <button class="ghost" onclick="openEarlyExit()">Testphase vorzeitig beenden</button>
+          <button class="ghost" onclick="doLogout()">Abmelden</button>
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="u-progress-text"></span><span id="u-progress-pct"></span></div>
+        <div class="progress-bar"><div id="u-progress-fill"></div></div>
+      </div>
+      <div id="u-missions"></div>
+      <div id="u-feedback-area"></div>
+    </div>
+  </div>
+
+  <!-- MISSION -->
+  <div id="view-mission" class="view">
+    <div class="card">
+      <button class="ghost" onclick="backToDash()">← Zurück</button>
+      <h2 id="m-title" style="margin-top:16px"></h2>
+      <p id="m-desc" class="muted"></p>
+      <form id="m-form"></form>
+      <button onclick="submitMission()">Mission abschließen ✓</button>
+      <div id="m-error" class="error"></div>
+    </div>
+  </div>
+
+  <!-- FEEDBACK -->
+  <div id="view-feedback" class="view">
+    <div class="card">
+      <button class="ghost" onclick="backToDash()">← Zurück</button>
+      <h2 id="fb-title" style="margin-top:16px"></h2>
+      <p class="muted" id="fb-subtitle"></p>
+      <form id="fb-form"></form>
+      <button onclick="submitFeedback()">Feedback absenden ✓</button>
+      <div id="fb-error" class="error"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="view-admin" class="view">
+    <div class="card wide">
+      <div class="user-head">
+        <h2>🔒 Adminbereich</h2>
+        <button class="ghost" onclick="doLogout()">Abmelden</button>
+      </div>
+      <div class="tabs">
+        <button class="tab" data-tab="overview" onclick="adminTab('overview')">Übersicht</button>
+        <button class="tab" data-tab="participants" onclick="adminTab('participants')">Teilnehmer</button>
+        <button class="tab" data-tab="missions" onclick="adminTab('missions')">Missionen</button>
+        <button class="tab" data-tab="feedback" onclick="adminTab('feedback')">Feedback</button>
+        <button class="tab" data-tab="stats" onclick="adminTab('stats')">Statistik</button>
+        <button class="tab" data-tab="summary" onclick="adminTab('summary')">Zusammenfassung</button>
+      </div>
+      <div id="admin-content"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="admin-modal" class="modal">
+    <div class="modal-card">
+      <h2>🔒 Adminbereich</h2>
+      <p class="muted">Nur für die Geschäftsführung.</p>
+      <label>Name</label>
+      <input id="a-name" type="text" placeholder="Name">
+      <label>E-Mail</label>
+      <input id="a-email" type="email" placeholder="E-Mail">
+      <label>Passwort</label>
+      <input id="a-pass" type="password" placeholder="Passwort">
+      <button onclick="adminLogin()">Einloggen</button>
+      <button class="ghost" onclick="closeAdminModal()">Abbrechen</button>
+      <div id="a-error" class="error"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+   KONFIGURATION – HIER DEINE SUPABASE-WERTE EINTRAGEN
+   ============================================================ */
+const SUPABASE_URL = "https://jrgdcesdafzgnmkxhkll.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_1QJVoyx8UDdTCIE_RvawyA_eLoFl7dF";
+
+/* ============================================================
+   KONSTANTEN
+   ============================================================ */
+const ROLES = ["Verkauf","Support","IT","Buchhaltung","Lager","Kunde","Geschäftsführung"];
+const ADMIN = {name:"Daniel Karsjens", password:"shinyplaystest", email:"danielkarsjens@web.de"};
+
+/* Standard-Missionen (nur Erstbefüllung, danach in DB editierbar) */
+const DEFAULT_MISSIONS = {
+  Verkauf: [
+    {t:"Startseite erkunden", d:"Öffne die Startseite des Shops und verschaffe dir einen ersten Überblick.", f:[
+      {k:"eindruck",l:"Erster Eindruck der Startseite",ty:"textarea",r:1},
+      {k:"kategorien",l:"Gefundene Produkte/Kategorien",ty:"textarea",r:1},
+      {k:"verb",l:"Verbesserungsvorschläge",ty:"textarea",r:0}]},
+    {t:"Produktsuche testen", d:"Nutze die Suche im Shop und suche nach einem Produkt (z.B. Dartpfeil).", f:[
+      {k:"begriff",l:"Suchbegriff",ty:"text",r:1},
+      {k:"passt",l:"War das Suchergebnis passend?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Aufgetretene Probleme",ty:"textarea",r:0}]},
+    {t:"Produktdetailseite prüfen", d:"Öffne eine Produktdetailseite und prüfe alle Angaben.", f:[
+      {k:"produkt",l:"Produktname",ty:"text",r:1},
+      {k:"preis",l:"Preis korrekt und klar?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"bilder",l:"Bilder aussagekräftig?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme/Anmerkungen",ty:"textarea",r:0}]},
+    {t:"Warenkorb testen", d:"Lege ein Produkt in den Warenkorb und prüfe die Anzeige.", f:[
+      {k:"anzahl",l:"Anzahl Produkte im Warenkorb",ty:"number",r:1},
+      {k:"funkt",l:"Warenkorb funktioniert?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Checkout durchlaufen", d:"Starte den Checkout-Prozess und dokumentiere die Schritte.", f:[
+      {k:"schritte",l:"Welche Schritte hast du durchlaufen?",ty:"textarea",r:1},
+      {k:"huerden",l:"Hürden oder Unklarheiten",ty:"textarea",r:0},
+      {k:"abbruch",l:"Hast du abgebrochen?",ty:"select",o:["Nein","Ja"],r:1}]},
+    {t:"Zahlungsarten prüfen", d:"Prüfe, welche Zahlungsarten angeboten werden.", f:[
+      {k:"arten",l:"Verfügbare Zahlungsarten",ty:"textarea",r:1},
+      {k:"fehlt",l:"Fehlende Zahlungsarten",ty:"textarea",r:0}]},
+    {t:"Versandkosten & Lieferzeiten prüfen", d:"Finde heraus, welche Versandkosten und Lieferzeiten angegeben sind.", f:[
+      {k:"kosten",l:"Versandkosten",ty:"text",r:1},
+      {k:"zeit",l:"Lieferzeit",ty:"text",r:1},
+      {k:"klar",l:"Angaben klar und verständlich?",ty:"select",o:["Ja","Teilweise","Nein"],r:1}]},
+    {t:"Gutschein/Rabatt testen", d:"Teste einen Gutscheincode im Checkout (falls vorhanden).", f:[
+      {k:"code",l:"Getesteter Code",ty:"text",r:1},
+      {k:"funkt",l:"Hat der Code funktioniert?",ty:"select",o:["Ja","Nein","Kein Code vorhanden"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Produktbewertungen prüfen", d:"Schaue dir Produktbewertungen an und teste ggf. das Schreiben.", f:[
+      {k:"vorhanden",l:"Bewertungen vorhanden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"funkt",l:"Funktion zum Schreiben?",ty:"select",o:["Ja","Nein","Nicht getestet"],r:1},
+      {k:"verb",l:"Verbesserungen",ty:"textarea",r:0}]},
+    {t:"Newsletter-Anmeldung testen", d:"Melde dich für den Newsletter an (falls vorhanden).", f:[
+      {k:"erfolg",l:"Anmeldung erfolgreich?",ty:"select",o:["Ja","Nein","Nicht vorhanden"],r:1},
+      {k:"mail",l:"Bestätigungsmail erhalten?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]}
+  ],
+  Support: [
+    {t:"Kontaktformular testen", d:"Finde das Kontaktformular und teste es.", f:[
+      {k:"gefunden",l:"Formular gefunden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"funkt",l:"Funktioniert?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"FAQ-Bereich prüfen", d:"Durchsuche den FAQ-Bereich.", f:[
+      {k:"themen",l:"Behandelte Themen",ty:"textarea",r:1},
+      {k:"fehlt",l:"Fehlende Themen",ty:"textarea",r:0}]},
+    {t:"Support-Kanäle prüfen", d:"Prüfe, welche Support-Kanäle angeboten werden.", f:[
+      {k:"kanaele",l:"Gefundene Kanäle",ty:"textarea",r:1},
+      {k:"verb",l:"Verbesserungen",ty:"textarea",r:0}]},
+    {t:"Rückgaberecht-Infos finden", d:"Finde die Infos zum Rückgaberecht.", f:[
+      {k:"gefunden",l:"Infos gefunden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"klar",l:"Verständlich?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"verb",l:"Verbesserungen",ty:"textarea",r:0}]},
+    {t:"Versand-/Lieferinfos finden", d:"Finde Infos zu Versand und Lieferung.", f:[
+      {k:"gefunden",l:"Infos gefunden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"klar",l:"Verständlich?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Bestellhilfe simulieren", d:"Simuliere eine Kundenanfrage zur Bestellung.", f:[
+      {k:"anfrage",l:"Simulierte Anfrage",ty:"textarea",r:1},
+      {k:"antwort",l:"Wie würdest du antworten?",ty:"textarea",r:1}]},
+    {t:"Beschwerde simulieren", d:"Simuliere eine Kundenbeschwerde.", f:[
+      {k:"beschwerde",l:"Simulierte Beschwerde",ty:"textarea",r:1},
+      {k:"antwort",l:"Antwortstrategie",ty:"textarea",r:1}]},
+    {t:"Produktberatung simulieren", d:"Simuliere eine Produktberatungsanfrage.", f:[
+      {k:"anfrage",l:"Simulierte Anfrage",ty:"textarea",r:1},
+      {k:"antwort",l:"Empfehlung",ty:"textarea",r:1}]},
+    {t:"Konto/Login-Probleme simulieren", d:"Simuliere ein Konto-/Login-Problem.", f:[
+      {k:"problem",l:"Simuliertes Problem",ty:"textarea",r:1},
+      {k:"loesung",l:"Lösungsweg",ty:"textarea",r:1}]},
+    {t:"Support-Prozess dokumentieren", d:"Dokumentiere den idealen Support-Prozess.", f:[
+      {k:"prozess",l:"Idealprozess",ty:"textarea",r:1},
+      {k:"tool",l:"Welche Tools fehlen?",ty:"textarea",r:0}]}
+  ],
+  IT: [
+    {t:"Ladezeit Startseite", d:"Messe die Ladezeit der Startseite.", f:[
+      {k:"zeit",l:"Gemessene Ladezeit (Sekunden)",ty:"text",r:1},
+      {k:"ok",l:"Akzeptabel?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"verb",l:"Optimierungen",ty:"textarea",r:0}]},
+    {t:"Mobile Ansicht", d:"Prüfe die mobile Ansicht (Handy/Tablet).", f:[
+      {k:"ok",l:"Mobile Ansicht ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Browser-Kompatibilität", d:"Teste in mehreren Browsern.", f:[
+      {k:"browser",l:"Getestete Browser",ty:"textarea",r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Konsole/Fehler prüfen", d:"Öffne die Developer-Konsole und prüfe auf Fehler.", f:[
+      {k:"fehler",l:"Gefundene Fehler",ty:"textarea",r:0},
+      {k:"ok",l:"Keine Fehler?",ty:"select",o:["Ja","Nein"],r:1}]},
+    {t:"Sicherheit prüfen", d:"Prüfe HTTPS, Zertifikat, Sicherheitshinweise.", f:[
+      {k:"https",l:"HTTPS aktiv?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"probl",l:"Weitere Sicherheitsprobleme",ty:"textarea",r:0}]},
+    {t:"SEO-Grundlagen prüfen", d:"Prüfe Titel, Meta, Struktur.", f:[
+      {k:"titel",l:"Seitentitel vorhanden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"meta",l:"Meta-Description vorhanden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"verb",l:"Verbesserungen",ty:"textarea",r:0}]},
+    {t:"Cookie-Banner/DSGVO", d:"Prüfe Cookie-Banner und DSGVO-Konformität.", f:[
+      {k:"banner",l:"Cookie-Banner vorhanden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"ok",l:"DSGVO-konform?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Login/Session", d:"Teste Login und Session-Verhalten (falls Konto vorhanden).", f:[
+      {k:"funkt",l:"Funktioniert?",ty:"select",o:["Ja","Teilweise","Nein","Nicht vorhanden"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Formular-Validierung", d:"Teste die Validierung von Formularen.", f:[
+      {k:"ok",l:"Validierung ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Performance Mobile", d:"Messe die Performance auf Mobilgeräten.", f:[
+      {k:"zeit",l:"Ladezeit mobil (Sekunden)",ty:"text",r:1},
+      {k:"ok",l:"Akzeptabel?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"verb",l:"Optimierungen",ty:"textarea",r:0}]}
+  ],
+  Buchhaltung: [
+    {t:"Preise & MwSt. prüfen", d:"Prüfe Preise und MwSt.-Angaben im Shop.", f:[
+      {k:"ok",l:"Angaben korrekt?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Rechnungsstellung", d:"Prüfe, ob Rechnungen korrekt ausgewiesen werden.", f:[
+      {k:"ok",l:"Rechnung korrekt?",ty:"select",o:["Ja","Teilweise","Nein","Nicht vorhanden"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Zahlungsabwicklung", d:"Dokumentiere die Zahlungsabwicklung.", f:[
+      {k:"arten",l:"Zahlungsarten",ty:"textarea",r:1},
+      {k:"ok",l:"Abwicklung ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Gutscheine/Rabatte", d:"Prüfe die buchhalterische Behandlung von Gutscheinen.", f:[
+      {k:"ok",l:"Korrekt?",ty:"select",o:["Ja","Teilweise","Nein","Nicht vorhanden"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Versandkosten-Berechnung", d:"Prüfe die Versandkosten-Berechnung.", f:[
+      {k:"ok",l:"Korrekt?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Storno/Rückgabe", d:"Prüfe Storno- und Rückgabeprozess.", f:[
+      {k:"ok",l:"Korrekt?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Währungen", d:"Prüfe angebotene Währungen.", f:[
+      {k:"waehrungen",l:"Angebotene Währungen",ty:"text",r:1},
+      {k:"ok",l:"Korrekt?",ty:"select",o:["Ja","Nein"],r:1}]},
+    {t:"Rechtliche Pflichtangaben", d:"Prüfe Impressum, AGB, Datenschutz.", f:[
+      {k:"impressum",l:"Impressum vorhanden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"agb",l:"AGB vorhanden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"dsgvo",l:"Datenschutz vorhanden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Wiederkehrende Zahlungen", d:"Prüfe, ob Abos/wiederkehrende Zahlungen angeboten werden.", f:[
+      {k:"vorhanden",l:"Vorhanden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"ok",l:"Korrekt?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Reporting/Berichte", d:"Prüfe, welche Berichte verfügbar sind.", f:[
+      {k:"berichte",l:"Verfügbare Berichte",ty:"textarea",r:1},
+      {k:"fehlt",l:"Fehlende Berichte",ty:"textarea",r:0}]}
+  ],
+  Lager: [
+    {t:"Produktkatalog", d:"Gehe den Produktkatalog durch.", f:[
+      {k:"anzahl",l:"Anzahl Produkte (geschätzt)",ty:"text",r:1},
+      {k:"ok",l:"Katalog ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Lagerbestand-Anzeige", d:"Prüfe, ob Lagerbestände angezeigt werden.", f:[
+      {k:"vorhanden",l:"Bestand angezeigt?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"ok",l:"Korrekt?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Produktvarianten", d:"Prüfe Varianten (Gewicht, Länge, Farbe).", f:[
+      {k:"ok",l:"Varianten ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Versand-/Logistikinfos", d:"Prüfe Versand- und Logistikinfos.", f:[
+      {k:"ok",l:"Infos ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Bestellprozess aus Lagersicht", d:"Dokumentiere den Bestellprozess aus Lagersicht.", f:[
+      {k:"ablauf",l:"Ablauf",ty:"textarea",r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Rückläufer-Prozess", d:"Prüfe den Rückläufer-Prozess.", f:[
+      {k:"ok",l:"Prozess ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Lieferzeiten-Kommunikation", d:"Prüfe die Kommunikation der Lieferzeiten.", f:[
+      {k:"ok",l:"Klar kommuniziert?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Produktbilder & Maße", d:"Prüfe Produktbilder und Maße.", f:[
+      {k:"ok",l:"Bilder & Maße ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Kategorien & Filter", d:"Prüfe Kategorien und Filter.", f:[
+      {k:"ok",l:"Kategorien/Filter ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Bündel/Pakete", d:"Prüfe Bündel- oder Paketangebote.", f:[
+      {k:"vorhanden",l:"Vorhanden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"ok",l:"Korrekt?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]}
+  ],
+  Kunde: [
+    {t:"Registrierung", d:"Registriere dich als Kunde (simuliert).", f:[
+      {k:"ok",l:"Registrierung erfolgreich?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Produktsuche & -auswahl", d:"Suche und wähle ein Produkt aus.", f:[
+      {k:"produkt",l:"Gewähltes Produkt",ty:"text",r:1},
+      {k:"ok",l:"Auswahl einfach?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Produkt kaufen (simuliert)", d:"Lege das Produkt in den Warenkorb.", f:[
+      {k:"ok",l:"Funktioniert?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Warenkorb", d:"Prüfe den Warenkorb.", f:[
+      {k:"ok",l:"Warenkorb ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Checkout", d:"Durchlaufe den Checkout.", f:[
+      {k:"ok",l:"Checkout ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Zahlung", d:"Wähle eine Zahlungsart (simuliert).", f:[
+      {k:"art",l:"Gewählte Zahlungsart",ty:"text",r:1},
+      {k:"ok",l:"Zahlung ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Bestellbestätigung", d:"Prüfe die Bestellbestätigung.", f:[
+      {k:"erhalten",l:"Bestätigung erhalten?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"ok",l:"Inhalt ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Versandverfolgung", d:"Prüfe die Versandverfolgung.", f:[
+      {k:"ok",l:"Funktioniert?",ty:"select",o:["Ja","Teilweise","Nein","Nicht vorhanden"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Produktbewertung", d:"Schreibe eine Produktbewertung (simuliert).", f:[
+      {k:"ok",l:"Funktioniert?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Kontakt/Support", d:"Kontaktiere den Support (simuliert).", f:[
+      {k:"ok",l:"Kontakt einfach?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]}
+  ],
+  "Geschäftsführung": [
+    {t:"Gesamteindruck Startseite", d:"Bewerte die Startseite aus GF-Sicht.", f:[
+      {k:"eindruck",l:"Gesamteindruck",ty:"textarea",r:1},
+      {k:"note",l:"Schulnote (1-6)",ty:"select",o:["1","2","3","4","5","6"],r:1}]},
+    {t:"Sortiment & Positionierung", d:"Bewerte Sortiment und Positionierung.", f:[
+      {k:"ok",l:"Positionierung klar?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"verb",l:"Verbesserungen",ty:"textarea",r:0}]},
+    {t:"Preise & Wettbewerb", d:"Bewerte Preise im Wettbewerbsvergleich.", f:[
+      {k:"ok",l:"Preise wettbewerbsfähig?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"verb",l:"Anmerkungen",ty:"textarea",r:0}]},
+    {t:"AGB/Impressum/Datenschutz", d:"Prüfe die rechtlichen Pflichtseiten.", f:[
+      {k:"ok",l:"Alles vorhanden?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Probleme",ty:"textarea",r:0}]},
+    {t:"Zahlungs- & Versandarten", d:"Bewerte Zahlungs- und Versandarten.", f:[
+      {k:"ok",l:"Ausreichend?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"verb",l:"Anmerkungen",ty:"textarea",r:0}]},
+    {t:"Conversion-Funnel", d:"Analysiere den Conversion-Funnel.", f:[
+      {k:"analyse",l:"Funnel-Analyse",ty:"textarea",r:1},
+      {k:"verb",l:"Optimierungen",ty:"textarea",r:0}]},
+    {t:"Marketing/SEO", d:"Bewerte Marketing und SEO.", f:[
+      {k:"ok",l:"Marketing/SEO ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"verb",l:"Verbesserungen",ty:"textarea",r:0}]},
+    {t:"Akademie-Bereich", d:"Prüfe den Akademie-Bereich (falls vorhanden).", f:[
+      {k:"vorhanden",l:"Vorhanden?",ty:"select",o:["Ja","Nein"],r:1},
+      {k:"ok",l:"Ok?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"verb",l:"Anmerkungen",ty:"textarea",r:0}]},
+    {t:"Rechtssicherheit", d:"Bewerte die Rechtssicherheit insgesamt.", f:[
+      {k:"ok",l:"Rechtssicher?",ty:"select",o:["Ja","Teilweise","Nein"],r:1},
+      {k:"probl",l:"Offene Punkte",ty:"textarea",r:0}]},
+    {t:"Gesamteinschätzung / Go-Live", d:"Gib eine Gesamteinschätzung und Go-Live-Empfehlung.", f:[
+      {k:"empfehlung",l:"Go-Live-Empfehlung",ty:"select",o:["Ja","Mit Auflagen","Nein"],r:1},
+      {k:"begruendung",l:"Begründung",ty:"textarea",r:1},
+      {k:"aufgaben",l:"Offene Aufgaben vor Go-Live",ty:"textarea",r:0}]}
+  ]
+};
+
+/* Umfangreiches Rollen-Feedback (bei 100% oder vorzeitigem Austritt) */
+const FEEDBACK_QUESTIONS = {
+  Verkauf: [
+    {k:"allg",l:"Wie fühlst du dich in der Rolle Verkauf insgesamt?",ty:"textarea",r:1},
+    {k:"stark",l:"Was lief aus Verkaufssicht besonders gut?",ty:"textarea",r:1},
+    {k:"schwach",l:"Was lief aus Verkaufssicht besonders schlecht?",ty:"textarea",r:1},
+    {k:"kunde",l:"Würdest du als Kunde bei diesem Shop kaufen? Warum?",ty:"textarea",r:1},
+    {k:"preis",l:"Wie empfindest du die Preisgestaltung?",ty:"textarea",r:1},
+    {k:"beratung",l:"Fehlt dir Produktberatung oder klare Infos?",ty:"textarea",r:0},
+    {k:"trust",l:"Wirkt der Shop vertrauenswürdig? Was fehlt?",ty:"textarea",r:1},
+    {k:"mobile",l:"Wie war dein Eindruck auf dem Handy?",ty:"textarea",r:0},
+    {k:"top3",l:"Deine Top 3 Verbesserungen für den Shop:",ty:"textarea",r:1},
+    {k:"sonst",l:"Sonstige Anmerkungen",ty:"textarea",r:0}
+  ],
+  Support: [
+    {k:"allg",l:"Wie fühlst du dich in der Rolle Support insgesamt?",ty:"textarea",r:1},
+    {k:"stark",l:"Was lief im Support besonders gut?",ty:"textarea",r:1},
+    {k:"schwach",l:"Was lief im Support besonders schlecht?",ty:"textarea",r:1},
+    {k:"hilfe",l:"Würdest du als Kunde schnell Hilfe finden? Warum?",ty:"textarea",r:1},
+    {k:"faq",l:"Sind die FAQ/Infos ausreichend?",ty:"textarea",r:0},
+    {k:"kontakt",l:"Ist der Kontaktweg klar und einfach?",ty:"textarea",r:1},
+    {k:"erwartung",l:"Welche Erwartung hat ein Kunde an den Support?",ty:"textarea",r:0},
+    {k:"top3",l:"Deine Top 3 Verbesserungen für den Support:",ty:"textarea",r:1},
+    {k:"sonst",l:"Sonstige Anmerkungen",ty:"textarea",r:0}
+  ],
+  IT: [
+    {k:"allg",l:"Wie fühlst du dich in der Rolle IT insgesamt?",ty:"textarea",r:1},
+    {k:"stark",l:"Was lief technisch besonders gut?",ty:"textarea",r:1},
+    {k:"schwach",l:"Was lief technisch besonders schlecht?",ty:"textarea",r:1},
+    {k:"speed",l:"Wie war die Performance (Desktop/Mobil)?",ty:"textarea",r:1},
+    {k:"fehler",l:"Welche Fehler sind dir aufgefallen?",ty:"textarea",r:0},
+    {k:"security",l:"Gibt es Sicherheits- oder Datenschutzbedenken?",ty:"textarea",r:0},
+    {k:"top3",l:"Deine Top 3 technischen Verbesserungen:",ty:"textarea",r:1},
+    {k:"sonst",l:"Sonstige Anmerkungen",ty:"textarea",r:0}
+  ],
+  Buchhaltung: [
+    {k:"allg",l:"Wie fühlst du dich in der Rolle Buchhaltung insgesamt?",ty:"textarea",r:1},
+    {k:"stark",l:"Was lief buchhalterisch besonders gut?",ty:"textarea",r:1},
+    {k:"schwach",l:"Was lief buchhalterisch besonders schlecht?",ty:"textarea",r:1},
+    {k:"preise",l:"Sind Preise/MwSt. transparent und korrekt?",ty:"textarea",r:1},
+    {k:"rechnung",l:"Fehlen Rechnungs- oder Beleginfos?",ty:"textarea",r:0},
+    {k:"pflicht",l:"Sind alle rechtlichen Pflichtangaben vorhanden?",ty:"textarea",r:1},
+    {k:"top3",l:"Deine Top 3 Verbesserungen für die Buchhaltung:",ty:"textarea",r:1},
+    {k:"sonst",l:"Sonstige Anmerkungen",ty:"textarea",r:0}
+  ],
+  Lager: [
+    {k:"allg",l:"Wie fühlst du dich in der Rolle Lager insgesamt?",ty:"textarea",r:1},
+    {k:"stark",l:"Was lief im Lager besonders gut?",ty:"textarea",r:1},
+    {k:"schwach",l:"Was lief im Lager besonders schlecht?",ty:"textarea",r:1},
+    {k:"bestand",l:"Sind Bestände/Varianten klar erkennbar?",ty:"textarea",r:1},
+    {k:"versand",l:"Sind Versand-/Lieferinfos ausreichend?",ty:"textarea",r:0},
+    {k:"top3",l:"Deine Top 3 Verbesserungen für das Lager:",ty:"textarea",r:1},
+    {k:"sonst",l:"Sonstige Anmerkungen",ty:"textarea",r:0}
+  ],
+  Kunde: [
+    {k:"allg",l:"Wie fühlst du dich als Kunde insgesamt?",ty:"textarea",r:1},
+    {k:"stark",l:"Was hat dir als Kunde besonders gefallen?",ty:"textarea",r:1},
+    {k:"schwach",l:"Was hat dir als Kunde besonders missfallen?",ty:"textarea",r:1},
+    {k:"kauf",l:"Würdest du hier kaufen? Warum (nicht)?",ty:"textarea",r:1},
+    {k:"huerde",l:"Wo gab es Hürden im Bestellprozess?",ty:"textarea",r:0},
+    {k:"trust",l:"Wirkt der Shop vertrauenswürdig?",ty:"textarea",r:1},
+    {k:"top3",l:"Deine Top 3 Verbesserungen als Kunde:",ty:"textarea",r:1},
+    {k:"sonst",l:"Sonstige Anmerkungen",ty:"textarea",r:0}
+  ],
+  "Geschäftsführung": [
+    {k:"allg",l:"Wie fühlst du dich in der GF-Rolle insgesamt?",ty:"textarea",r:1},
+    {k:"stark",l:"Was lief aus GF-Sicht besonders gut?",ty:"textarea",r:1},
+    {k:"schwach",l:"Was lief aus GF-Sicht besonders schlecht?",ty:"textarea",r:1},
+    {k:"golive",l:"Würdest du Go-Live empfehlen? Mit welchen Auflagen?",ty:"textarea",r:1},
+    {k:"risiko",l:"Welche Risiken siehst du?",ty:"textarea",r:0},
+    {k:"top3",l:"Deine Top 3 Prioritäten vor Go-Live:",ty:"textarea",r:1},
+    {k:"sonst",l:"Sonstige Anmerkungen",ty:"textarea",r:0}
+  ]
+};
+
+/* ============================================================
+   SUPABASE CLIENT
+   ============================================================ */
+let supabase = null;
+const supabaseConfigured = SUPABASE_URL && !SUPABASE_URL.includes("DEINE_") && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("DEIN_");
+
+if (supabaseConfigured) {
+  supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+} else {
+  document.getElementById('supabase-warn').style.display = 'block';
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let state = {
+  pid: null,
+  missionIdx: null,
+  admin: false,
+  editingMission: null,
+  adminRole: null,
+  currentParticipant: null,
+  currentMissions: [],
+  currentProgress: []
+};
+
+/* ============================================================
+   HELPER
+   ============================================================ */
+function el(id){ return document.getElementById(id); }
+function show(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  el(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function escapeHtml(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function toast(msg){
+  const t = document.createElement('div');
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 2500);
+}
+function genKey(){ return "f_" + Date.now().toString(36) + Math.random().toString(36).slice(2,5); }
+
+/* ============================================================
+   DATENBANK – INITIALISIERUNG
+   ============================================================ */
+async function initDatabase(){
+  if(!supabase) return;
+  // Prüfen, ob Missionen existieren. Wenn nicht, Defaults einfügen.
+  const { data: ms, error } = await supabase.from('missions').select('id').limit(1);
+  if(error){ console.error("DB-Init-Fehler:", error); return; }
+  if(ms && ms.length === 0){
+    const rows = [];
+    for(const role of ROLES){
+      (DEFAULT_MISSIONS[role]||[]).forEach((m, idx)=>{
+        rows.push({role, title:m.t, description:m.d, fields:m.f, order_index:idx});
+      });
+    }
+    const { error: insErr } = await supabase.from('missions').insert(rows);
+    if(insErr) console.error("Missionen-Insert-Fehler:", insErr);
+  }
+  // Aktive Phase prüfen
+  const { data: phases } = await supabase.from('phases').select('*').eq('active', true).limit(1);
+  if(!phases || phases.length === 0){
+    await supabase.from('phases').insert({phase_number:"1", active:true});
+  }
+}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+function init(){
+  const sel = el('login-role');
+  ROLES.forEach(r=>{
+    const o = document.createElement('option');
+    o.value = r; o.textContent = r;
+    sel.appendChild(o);
+  });
+  initDatabase();
+}
+window.onload = init;
+
+async function doLogin(){
+  const phase = el('login-phase').value.trim();
+  const name = el('login-name').value.trim();
+  const role = el('login-role').value;
+  el('login-error').textContent = "";
+  if(!supabaseConfigured){
+    el('login-error').textContent = "Supabase ist nicht konfiguriert. Bitte Anleitung befolgen.";
+    return;
+  }
+  if(!phase || !name || !role){
+    el('login-error').textContent = "Bitte alle Felder ausfüllen.";
+    return;
+  }
+  // Aktive Phase prüfen
+  const { data: activePhase } = await supabase.from('phases').select('phase_number').eq('active', true).limit(1).single();
+  if(!activePhase || activePhase.phase_number !== phase){
+    el('login-error').textContent = "Falsche Testphasen-Nummer. Aktiv: #" + (activePhase?.phase_number || "?");
+    return;
+  }
+  // Participant suchen oder anlegen
+  let { data: p } = await supabase.from('participants')
+    .select('*').eq('name', name).eq('role', role).eq('phase_number', phase).limit(1).single();
+  if(!p){
+    const { data: newP, error } = await supabase.from('participants')
+      .insert({name, role, phase_number: phase, feedback_submitted:false})
+      .select().single();
+    if(error){ el('login-error').textContent = "Fehler beim Anlegen: " + error.message; return; }
+    p = newP;
+  }
+  state.pid = p.id;
+  state.currentParticipant = p;
+  state.admin = false;
+  await loadParticipantData(p);
+  renderDashboard();
+}
+
+async function loadParticipantData(p){
+  // Missionen der Rolle laden
+  const { data: missions } = await supabase.from('missions')
+    .select('*').eq('role', p.role).order('order_index', {ascending:true});
+  state.currentMissions = missions || [];
+  // Fortschritt laden
+  const { data: prog } = await supabase.from('mission_progress')
+    .select('*').eq('participant_id', p.id);
+  state.currentProgress = prog || [];
+}
+
+function doLogout(){
+  state.pid = null; state.admin = false; state.missionIdx = null;
+  state.editingMission = null; state.currentParticipant = null;
+  state.currentMissions = []; state.currentProgress = [];
+  el('login-phase').value = ""; el('login-name').value = "";
+  show('view-login');
+}
+
+/* ============================================================
+   DASHBOARD
+   ============================================================ */
+function progressOf(p, missions, progress){
+  if(!missions.length) return 0;
+  const done = missions.filter(m=> progress.some(pr=> pr.mission_id === m.id)).length;
+  return Math.round(done/missions.length*100);
+}
+
+function renderDashboard(){
+  const p = state.currentParticipant;
+  if(!p){ show('view-login'); return; }
+  el('u-name').textContent = p.name;
+  el('u-role').textContent = p.role;
+  const ms = state.currentMissions;
+  const done = ms.filter(m=> state.currentProgress.some(pr=> pr.mission_id === m.id)).length;
+  const pct = progressOf(p, ms, state.currentProgress);
+  el('u-progress-text').textContent = `${done} / ${ms.length} Missionen abgeschlossen`;
+  el('u-progress-pct').textContent = pct + "%";
+  el('u-progress-fill').style.width = pct + "%";
+
+  const list = el('u-missions');
+  list.innerHTML = "";
+  ms.forEach((m,i)=>{
+    const isDone = state.currentProgress.some(pr=> pr.mission_id === m.id);
+    const div = document.createElement('div');
+    div.className = "mission-item" + (isDone ? " done" : "");
+    div.innerHTML = `<div class="mission-num">${isDone ? "✓" : i+1}</div>
+      <div class="mission-info"><div class="mission-title">${escapeHtml(m.title)}</div><div class="mission-desc">${escapeHtml(m.description)}</div></div>
+      <div class="mission-go">${isDone ? "✓" : "→"}</div>`;
+    div.onclick = ()=>openMission(i);
+    list.appendChild(div);
+  });
+
+  const fbArea = el('u-feedback-area');
+  fbArea.innerHTML = "";
+  if(ms.length > 0 && done === ms.length){
+    if(p.feedback_submitted){
+      fbArea.innerHTML = `<div class="feedback-done">🎉 Alle Missionen abgeschlossen! Dein Rollen-Feedback ist gespeichert. Testphase komplett!</div>`;
+    } else {
+      fbArea.innerHTML = `<div class="feedback-cta"><h3>🎉 Alle Missionen abgeschlossen!</h3>
+        <p>Jetzt fehlt nur noch dein ausführliches Feedback zu deiner Rolle.</p>
+        <button onclick="openFeedback('completion')">Feedback abgeben</button></div>`;
+    }
+  } else {
+    fbArea.innerHTML = `<div class="feedback-locked">🔒 Rollen-Feedback schaltet sich frei, wenn alle ${ms.length} Missionen abgeschlossen sind.</div>`;
+  }
+  show('view-user');
+}
+
+function backToDash(){ renderDashboard(); }
+
+/* ============================================================
+   MISSION
+   ============================================================ */
+function renderField(f, existing){
+  const wrap = document.createElement('div');
+  wrap.className = "field";
+  const req = f.r ? ' <span class="req">*</span>' : ' <span class="opt">(optional)</span>';
+  const label = document.createElement('label');
+  label.innerHTML = escapeHtml(f.l) + req;
+  wrap.appendChild(label);
+  let input;
+  if(f.ty === "textarea"){ input = document.createElement('textarea'); }
+  else if(f.ty === "select"){
+    input = document.createElement('select');
+    const empty = document.createElement('option');
+    empty.value = ""; empty.textContent = "– bitte wählen –";
+    input.appendChild(empty);
+    (f.o||[]).forEach(o=>{
+      const opt = document.createElement('option');
+      opt.value = o; opt.textContent = o;
+      input.appendChild(opt);
+    });
+  } else {
+    input = document.createElement('input');
+    input.type = f.ty === "number" ? "number" : "text";
+  }
+  input.value = existing[f.k] || "";
+  input.id = "f_" + f.k;
+  wrap.appendChild(input);
+  return wrap;
+}
+
+function openMission(i){
+  state.missionIdx = i;
+  renderMission();
+  show('view-mission');
+}
+
+function renderMission(){
+  const m = state.currentMissions[state.missionIdx];
+  const prog = state.currentProgress.find(pr=> pr.mission_id === m.id);
+  const existing = prog?.data || {};
+  el('m-title').textContent = (state.missionIdx+1) + ". " + m.title;
+  el('m-desc').textContent = m.description;
+  const form = el('m-form');
+  form.innerHTML = "";
+  (m.fields||[]).forEach(f=> form.appendChild(renderField(f, existing)));
+  el('m-error').textContent = "";
+}
+
+async function submitMission(){
+  const m = state.currentMissions[state.missionIdx];
+  const data = {};
+  const missing = [];
+  (m.fields||[]).forEach(f=>{
+    const input = el("f_" + f.k);
+    const val = input.value.trim();
+    if(f.r && !val) missing.push(f.l);
+    data[f.k] = val;
+  });
+  if(missing.length){
+    el('m-error').textContent = "Bitte Pflichtfelder ausfüllen: " + missing.join(", ");
+    return;
+  }
+  // Upsert in mission_progress
+  const { error } = await supabase.from('mission_progress').upsert({
+    participant_id: state.pid,
+    mission_id: m.id,
+    data: data,
+    completed_at: new Date().toISOString()
+  }, { onConflict: 'participant_id,mission_id' });
+  if(error){ el('m-error').textContent = "Speicherfehler: " + error.message; return; }
+
+  // Fortschritt neu laden
+  const { data: prog } = await supabase.from('mission_progress').select('*').eq('participant_id', state.pid);
+  state.currentProgress = prog || [];
+  toast("Mission abgeschlossen ✓");
+  backToDash();
+}
+
+/* ============================================================
+   FEEDBACK (User)
+   ============================================================ */
+let feedbackType = 'completion';
+
+function openFeedback(type){
+  feedbackType = type;
+  const p = state.currentParticipant;
+  const questions = FEEDBACK_QUESTIONS[p.role] || [];
+  const form = el('fb-form');
+  form.innerHTML = "";
+  questions.forEach(f=> form.appendChild(renderField(f, {})));
+  el('fb-title').textContent = "Feedback zur Rolle: " + p.role;
+  el('fb-subtitle').textContent = type === 'completion'
+    ? "Du hast alle Missionen abgeschlossen. Bitte gib uns dein ausführliches Feedback."
+    : "Du beendest die Testphase vorzeitig. Bitte gib uns trotzdem dein Feedback – das hilft uns sehr.";
+  el('fb-error').textContent = "";
+  show('view-feedback');
+}
+
+async function submitFeedback(){
+  const p = state.currentParticipant;
+  const questions = FEEDBACK_QUESTIONS[p.role] || [];
+  const data = {};
+  const missing = [];
+  questions.forEach(f=>{
+    const input = el("f_" + f.k);
+    const val = input.value.trim();
+    if(f.r && !val) missing.push(f.l);
+    data[f.k] = val;
+  });
+  if(missing.length){
+    el('fb-error').textContent = "Bitte Pflichtfelder ausfüllen: " + missing.join(", ");
+    return;
+  }
+  const { error } = await supabase.from('feedbacks').insert({
+    participant_id: p.id,
+    role: p.role,
+    type: feedbackType,
+    data: data
+  });
+  if(error){ el('fb-error').textContent = "Speicherfehler: " + error.message; return; }
+  // Participant als feedback_submitted markieren
+  await supabase.from('participants').update({feedback_submitted:true}).eq('id', p.id);
+  state.currentParticipant.feedback_submitted = true;
+  toast("Feedback gespeichert ✓");
+  backToDash();
+}
+
+/* Vorzeitiger Austritt */
+function openEarlyExit(){
+  if(!confirm("Möchtest du die Testphase wirklich vorzeitig beenden?\n\nDu wirst danach noch um ein kurzes Feedback gebeten.")) return;
+  openFeedback('early_exit');
+}
+
+/* ============================================================
+   ADMIN LOGIN
+   ============================================================ */
+function openAdminModal(){
+  el('a-name').value = ""; el('a-email').value = ""; el('a-pass').value = "";
+  el('a-error').textContent = "";
+  el('admin-modal').classList.add('active');
+}
+function closeAdminModal(){ el('admin-modal').classList.remove('active'); }
+
+function adminLogin(){
+  const n = el('a-name').value.trim();
+  const e = el('a-email').value.trim();
+  const pw = el('a-pass').value;
+  if(n === ADMIN.name && e === ADMIN.email && pw === ADMIN.password){
+    closeAdminModal();
+    state.admin = true; state.pid = null;
+    renderAdmin();
+    show('view-admin');
+  } else {
+    el('a-error').textContent = "Zugangsdaten falsch.";
+  }
+}
+
+/* ============================================================
+   ADMIN PANEL
+   ============================================================ */
+function adminTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  const tab = document.querySelector(`.tab[data-tab="${name}"]`);
+  if(tab) tab.classList.add('active');
+  const c = el('admin-content');
+  if(name === 'overview') renderAdminOverview(c);
+  if(name === 'participants') renderAdminParticipants(c);
+  if(name === 'missions') renderAdminMissions(c);
+  if(name === 'feedback') renderAdminFeedback(c);
+  if(name === 'stats') renderAdminStats(c);
+  if(name === 'summary') renderAdminSummary(c);
+}
+function renderAdmin(){ adminTab('overview'); }
+
+/* ---------- ÜBERSICHT ---------- */
+async function renderAdminOverview(c){
+  c.innerHTML = '<p class="muted">Lade…</p>';
+  const { data: phase } = await supabase.from('phases').select('*').eq('active', true).limit(1).single();
+  const { data: participants } = await supabase.from('participants').select('*').eq('phase_number', phase?.phase_number || "1");
+  const { data: progress } = await supabase.from('mission_progress').select('*');
+  const { data: feedbacks } = await supabase.from('feedbacks').select('id');
+  const { data: archived } = await supabase.from('archived_phases').select('*').order('archived_at', {ascending:false});
+
+  const total = participants?.length || 0;
+  // Ø Fortschritt grob berechnen
+  let avg = 0;
+  if(total && progress){
+    // pro Participant Missionen zählen
+    const { data: allMissions } = await supabase.from('missions').select('role');
+    const roleCounts = {};
+    (allMissions||[]).forEach(m=> roleCounts[m.role] = (roleCounts[m.role]||0)+1);
+    let sum = 0;
+    participants.forEach(p=>{
+      const totalM = roleCounts[p.role] || 0;
+      const done = (progress||[]).filter(pr=> pr.participant_id === p.id).length;
+      sum += totalM ? Math.round(done/totalM*100) : 0;
+    });
+    avg = Math.round(sum/total);
+  }
+
+  let html = `
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-num">${total}</div><div class="stat-label">Teilnehmer (Phase ${phase?.phase_number||'?'})</div></div>
+      <div class="stat"><div class="stat-num">${avg}%</div><div class="stat-label">Ø Fortschritt</div></div>
+      <div class="stat"><div class="stat-num">${feedbacks?.length||0}</div><div class="stat-label">Feedbacks gesamt</div></div>
+      <div class="stat"><div class="stat-num">${archived?.length||0}</div><div class="stat-label">Archiv-Einträge</div></div>
+    </div>`;
+
+  // Phasenwechsel
+  html += `<div class="config-box">
+    <h3>Aktive Phase: #${phase?.phase_number||'?'}</h3>
+    <p class="muted">Bei Wechsel wird die aktuelle Phase archiviert (Zusammenfassung + PDF) und die Teilnehmerliste für die neue Phase zurückgesetzt.</p>
+    <div class="row">
+      <input id="cfg-phase" type="text" placeholder="Neue Phasen-Nummer">
+      <button onclick="changePhase()">Phase abschließen &amp; neue starten</button>
+    </div>
+  </div>`;
+
+  // Zwischenbericht
+  html += `<div class="config-box">
+    <h3>Zwischenbericht</h3>
+    <p class="muted">Speichert den aktuellen Stand der laufenden Phase als Bericht (ohne die Phase zu beenden).</p>
+    <button onclick="createIntermediateReport()">📋 Zwischenbericht speichern</button>
+  </div>`;
+
+  // Archiv
+  if(archived && archived.length){
+    html += `<div class="config-box"><h3>Archivierte Berichte</h3>`;
+    archived.forEach(a=>{
+      const isIntermediate = a.is_intermediate;
+      const date = new Date(a.archived_at).toLocaleString('de-DE');
+      html += `<div class="archive-item">
+        <div>
+          <strong>Phase #${escapeHtml(a.phase_number)} ${isIntermediate ? '(Zwischenbericht)' : '(Final)'}</strong>
+          <span class="muted">${date}</span>
+        </div>
+        <div>
+          <button class="ghost" onclick="showArchiveSummary('${a.id}')">📋 Text</button>
+          <button onclick="downloadArchivePDF('${a.id}')">📄 PDF</button>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  c.innerHTML = html;
+}
+
+async function changePhase(){
+  const newPhase = el('cfg-phase').value.trim();
+  if(!newPhase){ toast("Bitte Nummer eingeben."); return; }
+  const { data: active } = await supabase.from('phases').select('*').eq('active', true).limit(1).single();
+  if(!active) { toast("Keine aktive Phase gefunden."); return; }
+  if(newPhase === active.phase_number){ toast("Phase ist bereits aktiv."); return; }
+
+  const ok = confirm(`Phase #${active.phase_number} abschließen und #${newPhase} starten?\n\nDie aktuelle Phase wird archiviert.`);
+  if(!ok) return;
+
+  // Zusammenfassung + Daten der aktuellen Phase holen
+  const { data: participants } = await supabase.from('participants').select('*').eq('phase_number', active.phase_number);
+  const { data: allMissions } = await supabase.from('missions').select('*');
+  const { data: allProgress } = await supabase.from('mission_progress').select('*');
+  const { data: allFeedbacks } = await supabase.from('feedbacks').select('*');
+
+  const summaryText = generateSummaryFromData({
+    phase_number: active.phase_number,
+    participants: participants||[],
+    missions: allMissions||[],
+    progress: allProgress||[],
+    feedbacks: allFeedbacks||[]
+  });
+
+  // Archivieren
+  await supabase.from('archived_phases').insert({
+    phase_number: active.phase_number,
+    is_intermediate: false,
+    summary_text: summaryText,
+    participants_data: participants||[],
+    missions_data: allMissions||[],
+    progress_data: allProgress||[],
+    feedbacks_data: allFeedbacks||[],
+    archived_at: new Date().toISOString()
+  });
+
+  // Aktive Phase deaktivieren, neue aktivieren
+  await supabase.from('phases').update({active:false}).eq('id', active.id);
+  await supabase.from('phases').insert({phase_number:newPhase, active:true});
+
+  // Teilnehmer der alten Phase löschen? Besser: archiviert lassen, aber für neue Phase neue anlegen.
+  // Wir löschen die alten Teilnehmer nicht, damit die Archivdaten referenzieren bleiben.
+  // Aber Login prüft phase_number, also ist es ok.
+
+  toast(`Phase #${active.phase_number} archiviert · #${newPhase} aktiv.`);
+  renderAdminOverview(el('admin-content'));
+}
+
+async function createIntermediateReport(){
+  const { data: active } = await supabase.from('phases').select('*').eq('active', true).limit(1).single();
+  if(!active){ toast("Keine aktive Phase."); return; }
+  const { data: participants } = await supabase.from('participants').select('*').eq('phase_number', active.phase_number);
+  const { data: allMissions } = await supabase.from('missions').select('*');
+  const { data: allProgress } = await supabase.from('mission_progress').select('*');
+  const { data: allFeedbacks } = await supabase.from('feedbacks').select('*');
+
+  const summaryText = generateSummaryFromData({
+    phase_number: active.phase_number,
+    participants: participants||[],
+    missions: allMissions||[],
+    progress: allProgress||[],
+    feedbacks: allFeedbacks||[]
+  });
+
+  await supabase.from('archived_phases').insert({
+    phase_number: active.phase_number,
+    is_intermediate: true,
+    summary_text: summaryText,
+    participants_data: participants||[],
+    missions_data: allMissions||[],
+    progress_data: allProgress||[],
+    feedbacks_data: allFeedbacks||[],
+    archived_at: new Date().toISOString()
+  });
+  toast("Zwischenbericht gespeichert ✓");
+  renderAdminOverview(el('admin-content'));
+}
+
+async function showArchiveSummary(id){
+  const { data: arc } = await supabase.from('archived_phases').select('*').eq('id', id).single();
+  if(!arc){ toast("Archiv nicht gefunden."); return; }
+  const modal = document.createElement('div');
+  modal.className = 'modal active';
+  modal.innerHTML = `
+    <div class="modal-card" style="max-width:700px;max-height:85vh;overflow:auto;text-align:left">
+      <h2>📋 Phase #${escapeHtml(arc.phase_number)} ${arc.is_intermediate?'(Zwischenbericht)':''}</h2>
+      <div class="summary-box" style="margin-top:12px"><pre>${escapeHtml(arc.summary_text)}</pre></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button onclick="downloadArchivePDF('${arc.id}')">📄 PDF herunterladen</button>
+        <button class="ghost" onclick="this.closest('.modal').remove()">Schließen</button>
+      </div>
+    </div>`;
+  modal.addEventListener('click', e=>{ if(e.target === modal) modal.remove(); });
+  document.body.appendChild(modal);
+}
+
+async function downloadArchivePDF(id){
+  const { data: arc } = await supabase.from('archived_phases').select('*').eq('id', id).single();
+  if(!arc){ toast("Archiv nicht gefunden."); return; }
+  exportPDFFromData({
+    phase_number: arc.phase_number,
+    participants: arc.participants_data,
+    missions: arc.missions_data,
+    progress: arc.progress_data,
+    feedbacks: arc.feedbacks_data
+  }, `Testphase_${arc.phase_number}_${arc.is_intermediate?'zwischen':'final'}_${new Date().toISOString().slice(0,10)}.pdf`);
+}
+
+/* ---------- TEILNEHMER ---------- */
+async function renderAdminParticipants(c){
+  c.innerHTML = '<p class="muted">Lade…</p>';
+  const { data: phase } = await supabase.from('phases').select('*').eq('active', true).limit(1).single();
+  const { data: participants } = await supabase.from('participants').select('*').eq('phase_number', phase?.phase_number || "1");
+  const { data: missions } = await supabase.from('missions').select('*');
+  const { data: progress } = await supabase.from('mission_progress').select('*');
+
+  let html = `<div class="config-box">
+    <h3>Neuen Teilnehmer hinzufügen</h3>
+    <p class="muted">Wird der aktuellen Phase #${escapeHtml(phase?.phase_number||'?')} zugeordnet.</p>
+    <div class="row">
+      <input id="new-part-name" placeholder="Name" type="text">
+      <select id="new-part-role">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select>
+      <button onclick="addParticipant()">Hinzufügen</button>
+    </div>
+  </div>`;
+
+  if(!participants || !participants.length){
+    html += '<p class="muted">Noch keine Teilnehmer in der aktuellen Phase.</p>';
+  } else {
+    participants.forEach(p=>{
+      const ms = (missions||[]).filter(m=> m.role === p.role);
+      const done = (progress||[]).filter(pr=> pr.participant_id === p.id).length;
+      const pct = ms.length ? Math.round(done/ms.length*100) : 0;
+      html += `
+        <div class="p-item" data-id="${p.id}">
+          <div class="p-head">
+            <div>
+              <input class="p-edit-name" value="${escapeHtml(p.name)}">
+              <select class="p-edit-role">
+                ${ROLES.map(r=>`<option ${r===p.role?'selected':''}>${r}</option>`).join('')}
+              </select>
+              <span class="p-meta">${done}/${ms.length} · ${pct}% · Phase ${escapeHtml(p.phase_number)}</span>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button onclick="saveParticipant('${p.id}')">Speichern</button>
+              <button class="danger" onclick="deleteParticipant('${p.id}')">Löschen</button>
+            </div>
+          </div>
+          <div class="p-detail-toggle">
+            <button class="ghost" onclick="toggleParticipantDetail(this)">Details anzeigen ▼</button>
+          </div>
+          <div class="p-detail" style="display:none"></div>
+        </div>`;
+    });
+  }
+  c.innerHTML = html;
+}
+
+async function addParticipant(){
+  const nameEl = el('new-part-name');
+  const roleEl = el('new-part-role');
+  const name = nameEl.value.trim();
+  const role = roleEl.value;
+  if(!name){ toast("Bitte Namen eingeben."); return; }
+  const { data: phase } = await supabase.from('phases').select('phase_number').eq('active', true).limit(1).single();
+  if(!phase){ toast("Keine aktive Phase."); return; }
+
+  const { data: exists } = await supabase.from('participants')
+    .select('id').eq('name', name).eq('role', role).eq('phase_number', phase.phase_number).limit(1);
+  if(exists && exists.length){ toast("Teilnehmer existiert bereits."); return; }
+
+  const { error } = await supabase.from('participants')
+    .insert({name, role, phase_number: phase.phase_number, feedback_submitted:false});
+  if(error){ toast("Fehler: " + error.message); return; }
+  toast("Teilnehmer hinzugefügt ✓");
+  renderAdminParticipants(el('admin-content'));
+}
+
+async function saveParticipant(id){
+  const item = document.querySelector(`.p-item[data-id="${id}"]`);
+  const newName = item.querySelector('.p-edit-name').value.trim();
+  const newRole = item.querySelector('.p-edit-role').value;
+  if(!newName){ toast("Name darf nicht leer sein."); return; }
+  const { data: p } = await supabase.from('participants').select('*').eq('id', id).single();
+  if(!p) return;
+  if(newName === p.name && newRole === p.role){ toast("Keine Änderungen."); return; }
+
+  if(newRole !== p.role){
+    if(!confirm(`Rolle ändern von "${p.role}" zu "${newRole}"?\n\nDer bisherige Fortschritt wird verworfen.`)) return;
+    // Fortschritt löschen
+    await supabase.from('mission_progress').delete().eq('participant_id', id);
+  }
+  const { error } = await supabase.from('participants').update({name:newName, role:newRole}).eq('id', id);
+  if(error){ toast("Fehler: " + error.message); return; }
+  toast("Teilnehmer gespeichert ✓");
+  renderAdminParticipants(el('admin-content'));
+}
+
+async function deleteParticipant(id){
+  const { data: p } = await supabase.from('participants').select('name,role').eq('id', id).single();
+  if(!p) return;
+  if(!confirm(`Teilnehmer "${p.name}" (${p.role}) wirklich löschen?\n\nAlle Fortschritte und Feedbacks gehen verloren.`)) return;
+
+  await supabase.from('mission_progress').delete().eq('participant_id', id);
+  await supabase.from('feedbacks').delete().eq('participant_id', id);
+  await supabase.from('participants').delete().eq('id', id);
+  toast("Teilnehmer gelöscht.");
+  renderAdminParticipants(el('admin-content'));
+}
+
+async function toggleParticipantDetail(btn){
+  const item = btn.closest('.p-item');
+  const detail = item.querySelector('.p-detail');
+  const id = item.dataset.id;
+  if(detail.style.display === 'none'){
+    detail.style.display = 'block';
+    detail.innerHTML = await renderParticipantDetail(id);
+    btn.textContent = 'Details ausblenden ▲';
+  } else {
+    detail.style.display = 'none';
+    btn.textContent = 'Details anzeigen ▼';
+  }
+}
+
+async function renderParticipantDetail(id){
+  const { data: p } = await supabase.from('participants').select('*').eq('id', id).single();
+  if(!p) return '';
+  const { data: ms } = await supabase.from('missions').select('*').eq('role', p.role).order('order_index', {ascending:true});
+  const { data: prog } = await supabase.from('mission_progress').select('*').eq('participant_id', id);
+  const { data: fbs } = await supabase.from('feedbacks').select('*').eq('participant_id', id);
+
+  let html = '<h4>Missionen</h4>';
+  (ms||[]).forEach((m,i)=>{
+    const d = (prog||[]).find(pr=> pr.mission_id === m.id);
+    if(d){
+      const when = d.completed_at ? new Date(d.completed_at).toLocaleString('de-DE') : '';
+      html += `<div class="detail-mission"><strong>${i+1}. ${escapeHtml(m.title)}</strong> <span class="ok">✓ ${when}</span><div class="detail-fields">`;
+      (m.fields||[]).forEach(f=>{
+        const v = d.data[f.k];
+        if(v) html += `<div><span class="df-label">${escapeHtml(f.l)}:</span> ${escapeHtml(v)}</div>`;
+      });
+      html += `</div></div>`;
+    } else {
+      html += `<div class="detail-mission pending"><strong>${i+1}. ${escapeHtml(m.title)}</strong><span class="pending-tag">offen</span></div>`;
+    }
+  });
+  if(fbs && fbs.length){
+    html += '<h4>Rollen-Feedback</h4>';
+    fbs.forEach(fb=>{
+      html += `<div class="fb-card"><strong>${fb.type === 'completion' ? 'Abschluss-Feedback' : 'Vorzeitiges Feedback'}</strong>`;
+      (FEEDBACK_QUESTIONS[p.role]||[]).forEach(q=>{
+        const v = fb.data[q.k];
+        if(v) html += `<div class="fb-answer"><span class="fb-q">${escapeHtml(q.l)}</span><br>${escapeHtml(v)}</div>`;
+      });
+      html += `</div>`;
+    });
+  }
+  return html;
+}
+
+/* ---------- MISSIONEN ---------- */
+async function renderAdminMissions(c){
+  c.innerHTML = '<p class="muted">Lade…</p>';
+  const role = state.adminRole || ROLES[0];
+  state.adminRole = role;
+  const { data: ms } = await supabase.from('missions').select('*').eq('role', role).order('order_index', {ascending:true});
+  c.innerHTML = '';
+
+  const tabs = document.createElement('div');
+  tabs.className = 'tabs';
+  ROLES.forEach(r=>{
+    const b = document.createElement('button');
+    b.className = 'tab' + (r===role?' active':'');
+    b.textContent = r;
+    b.onclick = ()=>{ state.adminRole = r; state.editingMission = null; renderAdminMissions(c); };
+    tabs.appendChild(b);
+  });
+  c.appendChild(tabs);
+
+  if(state.editingMission && state.editingMission.isNew){
+    c.appendChild(buildMissionEditForm(role, null, {title:"", description:"", fields:[{k:genKey(),l:"",ty:"text",r:0}]}));
+  }
+
+  (ms||[]).forEach((m, i)=>{
+    const isEditing = state.editingMission && !state.editingMission.isNew
+                      && state.editingMission.role === role && state.editingMission.id === m.id;
+    if(isEditing){
+      c.appendChild(buildMissionEditForm(role, m.id, m));
+    } else {
+      const div = document.createElement('div');
+      div.className = 'admin-mission';
+      div.innerHTML = `
+        <div class="mission-num">${i+1}</div>
+        <div class="mi-title">${escapeHtml(m.title)}</div>
+        <button class="ghost" onclick="openMissionEditor('${m.id}')">Bearbeiten</button>
+        <button class="danger" onclick="deleteMission('${m.id}')">Löschen</button>`;
+      c.appendChild(div);
+    }
+  });
+
+  if(!state.editingMission || !state.editingMission.isNew){
+    const addBtn = document.createElement('button');
+    addBtn.textContent = '+ Neue Mission hinzufügen';
+    addBtn.style.marginTop = '12px';
+    addBtn.onclick = ()=>openNewMission(role);
+    c.appendChild(addBtn);
+  }
+}
+
+function openMissionEditor(id){
+  state.editingMission = {role: state.adminRole, id, isNew: false};
+  renderAdminMissions(el('admin-content'));
+}
+function openNewMission(role){
+  state.editingMission = {role, id: null, isNew: true};
+  renderAdminMissions(el('admin-content'));
+}
+function cancelMissionEdit(){
+  state.editingMission = null;
+  renderAdminMissions(el('admin-content'));
+}
+
+function buildMissionEditForm(role, id, m){
+  const form = document.createElement('div');
+  form.className = 'mission-edit-form';
+  form.dataset.role = role;
+  form.dataset.id = id || '';
+
+  const h = document.createElement('h3');
+  h.textContent = id ? '✏️ Mission bearbeiten' : '➕ Neue Mission';
+  form.appendChild(h);
+
+  const titleLabel = document.createElement('label');
+  titleLabel.textContent = 'Titel';
+  form.appendChild(titleLabel);
+  const titleInput = document.createElement('input');
+  titleInput.id = 'me-title';
+  titleInput.value = m.title || '';
+  form.appendChild(titleInput);
+
+  const descLabel = document.createElement('label');
+  descLabel.textContent = 'Beschreibung';
+  form.appendChild(descLabel);
+  const descInput = document.createElement('textarea');
+  descInput.id = 'me-desc';
+  descInput.value = m.description || '';
+  form.appendChild(descInput);
+
+  const fieldsLabel = document.createElement('label');
+  fieldsLabel.textContent = 'Felder';
+  form.appendChild(fieldsLabel);
+
+  const fieldsBox = document.createElement('div');
+  fieldsBox.id = 'me-fields';
+  (m.fields||[]).forEach(f=> fieldsBox.appendChild(buildFieldCard(f)));
+  form.appendChild(fieldsBox);
+
+  const actions = document.createElement('div');
+  actions.className = 'edit-actions';
+  const addBtn = document.createElement('button');
+  addBtn.textContent = '+ Feld';
+  addBtn.className = 'ghost';
+  addBtn.onclick = ()=>{
+    const current = readFieldCards();
+    current.push({k: genKey(), l:"", ty:"text", r:0});
+    fieldsBox.innerHTML = '';
+    current.forEach(f=> fieldsBox.appendChild(buildFieldCard(f)));
+  };
+  actions.appendChild(addBtn);
+
+  const saveBtn = document.createElement('button');
+  saveBtn.textContent = 'Speichern';
+  saveBtn.onclick = ()=>saveMissionFromForm(form);
+  actions.appendChild(saveBtn);
+
+  const cancelBtn = document.createElement('button');
+  cancelBtn.textContent = 'Abbrechen';
+  cancelBtn.className = 'ghost';
+  cancelBtn.onclick = cancelMissionEdit;
+  actions.appendChild(cancelBtn);
+
+  form.appendChild(actions);
+  return form;
+}
+
+function buildFieldCard(f){
+  const div = document.createElement('div');
+  div.className = 'field-editor';
+  div.innerHTML = `
+    <div class="fe-row">
+      <input class="fe-label" placeholder="Feldbezeichnung" value="${escapeHtml(f.l||'')}">
+      <select class="fe-type">
+        <option value="text" ${f.ty==='text'?'selected':''}>Text</option>
+        <option value="textarea" ${f.ty==='textarea'?'selected':''}>Textarea</option>
+        <option value="number" ${f.ty==='number'?'selected':''}>Zahl</option>
+        <option value="select" ${f.ty==='select'?'selected':''}>Auswahl</option>
+      </select>
+      <label class="fe-req-label"><input type="checkbox" class="fe-req" ${f.r?'checked':''}> Pflicht</label>
+      <button class="fe-del" title="Feld entfernen">×</button>
+    </div>
+    <div class="fe-options" ${f.ty==='select'?'':'style="display:none"'}>
+      <input class="fe-opts" placeholder="Optionen, kommagetrennt" value="${escapeHtml((f.o||[]).join(', '))}">
+    </div>
+    <input type="hidden" class="fe-key" value="${escapeHtml(f.k||genKey())}">
+  `;
+  div.querySelector('.fe-type').addEventListener('change', e=>{
+    div.querySelector('.fe-options').style.display = e.target.value === 'select' ? '' : 'none';
+  });
+  div.querySelector('.fe-del').addEventListener('click', ()=>{
+    const cards = document.querySelectorAll('#me-fields .field-editor');
+    if(cards.length <= 1){ toast("Mindestens ein Feld muss bleiben."); return; }
+    const fields = readFieldCards();
+    const idx = Array.from(cards).indexOf(div);
+    fields.splice(idx, 1);
+    const box = document.getElementById('me-fields');
+    box.innerHTML = '';
+    fields.forEach(f=> box.appendChild(buildFieldCard(f)));
+  });
+  return div;
+}
+
+function readFieldCards(){
+  const cards = document.querySelectorAll('#me-fields .field-editor');
+  const arr = [];
+  cards.forEach(c=>{
+    const k = c.querySelector('.fe-key').value.trim() || genKey();
+    const l = c.querySelector('.fe-label').value.trim();
+    const ty = c.querySelector('.fe-type').value;
+    const r = c.querySelector('.fe-req').checked ? 1 : 0;
+    const optsRaw = ty === 'select' ? c.querySelector('.fe-opts').value : '';
+    const o = ty === 'select' ? optsRaw.split(',').map(s=>s.trim()).filter(Boolean) : undefined;
+    const obj = {k, l, ty, r};
+    if(o) obj.o = o;
+    arr.push(obj);
+  });
+  return arr;
+}
+
+async function saveMissionFromForm(form){
+  const role = form.dataset.role;
+  const id = form.dataset.id;
+  const title = form.querySelector('#me-title').value.trim();
+  const desc = form.querySelector('#me-desc').value.trim();
+  const fields = readFieldCards();
+  if(!title){ toast("Bitte Titel angeben."); return; }
+  if(!desc){ toast("Bitte Beschreibung angeben."); return; }
+  if(!fields.length){ toast("Mindestens ein Feld erforderlich."); return; }
+  if(fields.some(f=>!f.l)){ toast("Bitte alle Felder benennen."); return; }
+  if(fields.some(f=>f.ty==='select' && (!f.o || !f.o.length))){
+    toast("Auswahl-Felder brauchen mindestens eine Option."); return;
+  }
+
+  if(id){
+    const { error } = await supabase.from('missions').update({
+      title, description: desc, fields
+    }).eq('id', id);
+    if(error){ toast("Fehler: " + error.message); return; }
+  } else {
+    // order_index = max + 1
+    const { data: existing } = await supabase.from('missions').select('order_index').eq('role', role).order('order_index', {ascending:false}).limit(1);
+    const nextIdx = existing && existing.length ? (existing[0].order_index || 0) + 1 : 0;
+    const { error } = await supabase.from('missions').insert({role, title, description:desc, fields, order_index: nextIdx});
+    if(error){ toast("Fehler: " + error.message); return; }
+  }
+  toast("Mission gespeichert ✓");
+  state.editingMission = null;
+  renderAdminMissions(el('admin-content'));
+}
+
+async function deleteMission(id){
+  const { data: m } = await supabase.from('missions').select('title,role').eq('id', id).single();
+  if(!m) return;
+  if(!confirm(`Mission "${m.title}" wirklich löschen?\n\nAlle Dokumentationen zu dieser Mission gehen verloren.`)) return;
+
+  await supabase.from('mission_progress').delete().eq('mission_id', id);
+  await supabase.from('missions').delete().eq('id', id);
+
+  // Order-Indizes neu setzen (optional, aber sauber)
+  const { data: remaining } = await supabase.from('missions').select('id').eq('role', m.role).order('order_index', {ascending:true});
+  for(let i=0; i<(remaining||[]).length; i++){
+    await supabase.from('missions').update({order_index:i}).eq('id', remaining[i].id);
+  }
+
+  toast("Mission gelöscht.");
+  state.editingMission = null;
+  renderAdminMissions(el('admin-content'));
+}
+
+/* ---------- FEEDBACK (Admin) ---------- */
+async function renderAdminFeedback(c){
+  c.innerHTML = '<p class="muted">Lade…</p>';
+  const { data: feedbacks } = await supabase.from('feedbacks').select('*').order('created_at', {ascending:false});
+  const { data: participants } = await supabase.from('participants').select('*');
+  const pMap = {};
+  (participants||[]).forEach(p=> pMap[p.id] = p);
+
+  let html = `<div class="config-box">
+    <h3>Alle Feedbacks (${feedbacks?.length||0})</h3>
+    <p class="muted">Zusammenfassung und Auswertung aller eingegangenen Feedbacks.</p>
+    <button onclick="exportFeedbackSummaryPDF()">📄 Alle Feedbacks als PDF-Auswertung</button>
+  </div>`;
+
+  if(!feedbacks || !feedbacks.length){
+    html += '<p class="muted">Noch keine Feedbacks eingegangen.</p>';
+  } else {
+    feedbacks.forEach(fb=>{
+      const p = pMap[fb.participant_id] || {name:"Unbekannt", role:fb.role};
+      html += `<div class="fb-card">
+        <h4>${escapeHtml(p.name)} – ${escapeHtml(fb.role)} – ${fb.type === 'completion' ? 'Abschluss' : 'Vorzeitig'}</h4>
+        <p class="muted">${new Date(fb.created_at).toLocaleString('de-DE')}</p>`;
+      (FEEDBACK_QUESTIONS[fb.role]||[]).forEach(q=>{
+        const v = fb.data[q.k];
+        if(v) html += `<div class="fb-answer"><span class="fb-q">${escapeHtml(q.l)}</span><br>${escapeHtml(v)}</div>`;
+      });
+      html += `</div>`;
+    });
+  }
+  c.innerHTML = html;
+}
+
+async function exportFeedbackSummaryPDF(){
+  const { data: feedbacks } = await supabase.from('feedbacks').select('*').order('created_at', {ascending:true});
+  const { data: participants } = await supabase.from('participants').select('*');
+  const pMap = {};
+  (participants||[]).forEach(p=> pMap[p.id] = p);
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  let y = 20;
+  const margin = 15;
+  const maxW = 210 - margin*2;
+
+  function line(text, opts={}){
+    const {size=10, bold=false, color=[0,0,0]} = opts;
+    doc.setFontSize(size);
+    doc.setFont("helvetica", bold ? "bold" : "normal");
+    doc.setTextColor(color[0], color[1], color[2]);
+    const lines = doc.splitTextToSize(String(text), maxW);
+    lines.forEach(l=>{
+      if(y > 285){ doc.addPage(); y = 20; }
+      doc.text(l, margin, y);
+      y += size * 0.45 + 1.5;
+    });
+  }
+
+  line("FEEDBACK-AUSWERTUNG – Testphase", {size:16, bold:true});
+  line("Erstellt: " + new Date().toLocaleString('de-DE'), {size:9, color:[100,100,100]});
+  y += 4;
+
+  (feedbacks||[]).forEach(fb=>{
+    const p = pMap[fb.participant_id] || {name:"Unbekannt"};
+    line(`${p.name} – ${fb.role} – ${fb.type === 'completion' ? 'Abschluss' : 'Vorzeitig'} – ${new Date(fb.created_at).toLocaleString('de-DE')}`, {size:11, bold:true, color:[37,99,235]});
+    (FEEDBACK_QUESTIONS[fb.role]||[]).forEach(q=>{
+      const v = fb.data[q.k];
+      if(v){
+        line(`${q.l}`, {size:9, bold:true});
+        line(`   ${v}`, {size:9});
+      }
+    });
+    y += 3;
+  });
+
+  if(!feedbacks || !feedbacks.length){
+    line("Keine Feedbacks vorhanden.", {size:10, color:[150,150,150]});
+  }
+
+  doc.save(`Feedback_Auswertung_${new Date().toISOString().slice(0,10)}.pdf`);
+  toast("PDF heruntergeladen ✓");
+}
+
+/* ---------- STATISTIK ---------- */
+async function renderAdminStats(c){
+  c.innerHTML = '<p class="muted">Lade…</p>';
+  const { data: phase } = await supabase.from('phases').select('*').eq('active', true).limit(1).single();
+  const { data: participants } = await supabase.from('participants').select('*').eq('phase_number', phase?.phase_number || "1");
+  const { data: missions } = await supabase.from('missions').select('*');
+  const { data: progress } = await supabase.from('mission_progress').select('*');
+
+  let html = "<h3>Fortschritt nach Rolle</h3>";
+  let any = false;
+  ROLES.forEach(r=>{
+    const arr = (participants||[]).filter(p=>p.role===r);
+    if(!arr.length) return;
+    any = true;
+    const ms = (missions||[]).filter(m=>m.role===r);
+    const avg = Math.round(arr.reduce((s,p)=>{
+      const done = (progress||[]).filter(pr=>pr.participant_id===p.id && ms.some(m=>m.id===pr.mission_id)).length;
+      return s + (ms.length ? Math.round(done/ms.length*100) : 0);
+    },0)/arr.length);
+    html += `<div class="stat-row"><span>${escapeHtml(r)} (${arr.length})</span><div class="mini-bar"><div style="width:${avg}%"></div></div><span>${avg}%</span></div>`;
+  });
+  if(!any) html += '<p class="muted">Keine Daten.</p>';
+
+  html += "<h3 style='margin-top:24px'>Missionen mit niedrigster Abschlussquote</h3>";
+  const missionStats = [];
+  ROLES.forEach(r=>{
+    const arr = (participants||[]).filter(p=>p.role===r);
+    if(!arr.length) return;
+    const ms = (missions||[]).filter(m=>m.role===r);
+    ms.forEach(m=>{
+      const done = arr.filter(p=> (progress||[]).some(pr=>pr.participant_id===p.id && pr.mission_id===m.id)).length;
+      missionStats.push({role:r, title:m.title, rate:Math.round(done/arr.length*100)});
+    });
+  });
+  missionStats.sort((a,b)=>a.rate-b.rate);
+  missionStats.slice(0,15).forEach(ms=>{
+    html += `<div class="stat-row"><span>${escapeHtml(ms.role)}: ${escapeHtml(ms.title)}</span><div class="mini-bar"><div style="width:${ms.rate}%"></div></div><span>${ms.rate}%</span></div>`;
+  });
+  if(!missionStats.length) html += '<p class="muted">Keine Daten.</p>';
+  c.innerHTML = html;
+}
+
+/* ---------- ZUSAMMENFASSUNG ---------- */
+async function renderAdminSummary(c){
+  c.innerHTML = '<p class="muted">Lade…</p>';
+  const { data: phase } = await supabase.from('phases').select('*').eq('active', true).limit(1).single();
+  const { data: participants } = await supabase.from('participants').select('*').eq('phase_number', phase?.phase_number || "1");
+  const { data: missions } = await supabase.from('missions').select('*');
+  const { data: progress } = await supabase.from('mission_progress').select('*');
+  const { data: feedbacks } = await supabase.from('feedbacks').select('*');
+
+  const summary = generateSummaryFromData({
+    phase_number: phase?.phase_number || "?",
+    participants: participants||[],
+    missions: missions||[],
+    progress: progress||[],
+    feedbacks: feedbacks||[]
+  });
+
+  c.innerHTML = `<div class="summary-box"><pre>${escapeHtml(summary)}</pre></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onclick="renderAdminSummary(el('admin-content'))">🔄 Aktualisieren</button>
+      <button onclick="exportCurrentPDF()">📄 Als PDF herunterladen</button>
+    </div>`;
+}
+
+async function exportCurrentPDF(){
+  const { data: phase } = await supabase.from('phases').select('*').eq('active', true).limit(1).single();
+  const { data: participants } = await supabase.from('participants').select('*').eq('phase_number', phase?.phase_number || "1");
+  const { data: missions } = await supabase.from('missions').select('*');
+  const { data: progress } = await supabase.from('mission_progress').select('*');
+  const { data: feedbacks } = await supabase.from('feedbacks').select('*');
+  exportPDFFromData({
+    phase_number: phase?.phase_number || "?",
+    participants: participants||[],
+    missions: missions||[],
+    progress: progress||[],
+    feedbacks: feedbacks||[]
+  }, `Testphase_${phase?.phase_number||'?'}_${new Date().toISOString().slice(0,10)}.pdf`);
+}
+
+/* ============================================================
+   SUMMARY GENERATOR (aus DB-Daten)
+   ============================================================ */
+function generateSummaryFromData(data){
+  const parts = data.participants || [];
+  const missions = data.missions || [];
+  const progress = data.progress || [];
+  const feedbacks = data.feedbacks || [];
+  const total = parts.length;
+  const phase = data.phase_number || "?";
+  const out = [];
+  out.push(`TESTPHASE #${phase} – ZUSAMMENFASSUNG`);
+  out.push(`Erstellt: ${new Date().toLocaleString('de-DE')}`);
+  out.push(`Teilnehmer: ${total}`);
+  out.push("");
+
+  const byRole = {};
+  parts.forEach(p=>{
+    if(!byRole[p.role]) byRole[p.role] = [];
+    byRole[p.role].push(p);
+  });
+
+  out.push("FORTSCHRITT NACH ROLLE");
+  ROLES.forEach(r=>{
+    const arr = byRole[r] || [];
+    if(!arr.length){ out.push(`- ${r}: keine Teilnehmer`); return; }
+    const ms = missions.filter(m=>m.role===r);
+    const avg = Math.round(arr.reduce((s,p)=>{
+      const done = progress.filter(pr=>pr.participant_id===p.id && ms.some(m=>m.id===pr.mission_id)).length;
+      return s + (ms.length ? Math.round(done/ms.length*100) : 0);
+    },0)/arr.length);
+    out.push(`- ${r}: ${arr.length} Teilnehmer, Ø ${avg}% abgeschlossen`);
+  });
+  out.push("");
+
+  const avgAll = total ? Math.round(parts.reduce((s,p)=>{
+    const ms = missions.filter(m=>m.role===p.role);
+    const done = progress.filter(pr=>pr.participant_id===p.id && ms.some(m=>m.id===pr.mission_id)).length;
+    return s + (ms.length ? Math.round(done/ms.length*100) : 0);
+  },0)/total) : 0;
+  out.push(`GESAMTFORTSCHRITT: ${avgAll}%`);
+  out.push("");
+
+  out.push("AUFFÄLLIGKEITEN / PROBLEME");
+  let issueCount = 0;
+  const issueMissions = {};
+  parts.forEach(p=>{
+    const ms = missions.filter(m=>m.role===p.role);
+    ms.forEach(m=>{
+      const pr = progress.find(x=>x.participant_id===p.id && x.mission_id===m.id);
+      if(!pr) return;
+      (m.fields||[]).forEach(f=>{
+        const v = (pr.data[f.k] || "").toString().trim();
+        if(f.ty === "select" && (v === "Nein" || v === "Teilweise")){
+          issueCount++;
+          issueMissions[m.title] = (issueMissions[m.title] || 0) + 1;
+        }
+        if(["probl","verb","huerden","fehlt","fehler","aufgaben"].includes(f.k) && v){
+          issueCount++;
+          issueMissions[m.title] = (issueMissions[m.title] || 0) + 1;
+        }
+      });
+    });
+  });
+  if(issueCount === 0){
+    out.push("- Keine kritischen Probleme gemeldet.");
+  } else {
+    Object.entries(issueMissions).sort((a,b)=>b[1]-a[1]).slice(0,12).forEach(([t,n])=>{
+      out.push(`- "${t}": ${n} Hinweis(e)`);
+    });
+  }
+  out.push("");
+
+  out.push(`FEEDBACK: ${feedbacks.length} Feedbacks eingegangen.`);
+  feedbacks.forEach(fb=>{
+    const p = parts.find(x=>x.id===fb.participant_id) || {name:"Unbekannt"};
+    out.push(`- ${p.name} (${fb.role}):`);
+    (FEEDBACK_QUESTIONS[fb.role]||[]).forEach(q=>{
+      const v = fb.data[q.k];
+      if(v) out.push(`    ${q.l}: ${v}`);
+    });
+  });
+  out.push("");
+
+  out.push("EMPFEHLUNGEN / NÄCHSTE SCHRITTE");
+  const recs = [];
+  ROLES.forEach(r=>{
+    const arr = byRole[r] || [];
+    if(!arr.length) return;
+    const ms = missions.filter(m=>m.role===r);
+    const avg = Math.round(arr.reduce((s,p)=>{
+      const done = progress.filter(pr=>pr.participant_id===p.id && ms.some(m=>m.id===pr.mission_id)).length;
+      return s + (ms.length ? Math.round(done/ms.length*100) : 0);
+    },0)/arr.length);
+    if(avg < 100) recs.push(`Rolle ${r}: nur ${avg}% abgeschlossen – Teilnehmer nachfassen oder Missionen vereinfachen.`);
+  });
+  if(issueCount > 0) recs.push(`${issueCount} Problem-Hinweise gemeldet – betroffene Bereiche vor Go-Live prüfen.`);
+  if(avgAll >= 90 && issueCount < 5) recs.push("Sehr guter Testlauf – Go-Live wahrscheinlich möglich.");
+  if(avgAll < 50 && total > 0) recs.push("Testphase unvollständig – ggf. verlängern oder Teilnehmer erneut einladen.");
+  if(feedbacks.length < total && total > 0) recs.push("Nicht alle Teilnehmer haben Feedback gegeben – Feedback einholen.");
+  if(recs.length === 0) recs.push("Keine offenen Punkte – Testphase erfolgreich abgeschlossen.");
+  recs.forEach((r,i)=> out.push(`${i+1}. ${r}`));
+  out.push("");
+  out.push("ENDE DER ZUSAMMENFASSUNG");
+  return out.join("\n");
+}
+
+/* ============================================================
+   PDF EXPORT (generisch)
+   ============================================================ */
+function exportPDFFromData(data, filename){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  let y = 20;
+  const margin = 15;
+  const maxW = 210 - margin*2;
+
+  function line(text, opts={}){
+    const {size=10, bold=false, color=[0,0,0]} = opts;
+    doc.setFontSize(size);
+    doc.setFont("helvetica", bold ? "bold" : "normal");
+    doc.setTextColor(color[0], color[1], color[2]);
+    const lines = doc.splitTextToSize(String(text), maxW);
+    lines.forEach(l=>{
+      if(y > 285){ doc.addPage(); y = 20; }
+      doc.text(l, margin, y);
+      y += size * 0.45 + 1.5;
+    });
+  }
+
+  line("Testphase #" + data.phase_number, {size:18, bold:true});
+  line("Onlinedartshop & Akademie – Testdokumentation", {size:11, color:[100,100,100]});
+  line("Erstellt: " + new Date().toLocaleString('de-DE'), {size:9, color:[100,100,100]});
+  y += 4;
+
+  line("ZUSAMMENFASSUNG", {size:14, bold:true, color:[37,99,235]});
+  y += 2;
+  generateSummaryFromData(data).split("\n").forEach(l=> line(l, {size:9}));
+  y += 5;
+
+  line("TEILNEHMER-DETAILS", {size:14, bold:true, color:[37,99,235]});
+
+  (data.participants || []).forEach(p=>{
+    y += 3;
+    if(y > 275){ doc.addPage(); y = 20; }
+    const ms = (data.missions||[]).filter(m=>m.role===p.role);
+    const done = (data.progress||[]).filter(pr=>pr.participant_id===p.id && ms.some(m=>m.id===pr.mission_id)).length;
+    const pct = ms.length ? Math.round(done/ms.length*100) : 0;
+    line(`${p.name} – ${p.role} – Phase ${p.phase_number} – ${pct}%`, {size:11, bold:true});
+    ms.forEach((m,i)=>{
+      const pr = (data.progress||[]).find(x=>x.participant_id===p.id && x.mission_id===m.id);
+      if(pr){
+        line(`${i+1}. ${m.title} ✓`, {size:9, bold:true});
+        (m.fields||[]).forEach(f=>{
+          const v = pr.data[f.k];
+          if(v) line(`   ${f.l}: ${v}`, {size:8});
+        });
+      } else {
+        line(`${i+1}. ${m.title} – offen`, {size:9, color:[150,150,150]});
+      }
+    });
+    const fbs = (data.feedbacks||[]).filter(fb=>fb.participant_id===p.id);
+    if(fbs.length){
+      line("Rollen-Feedback:", {size:9, bold:true});
+      fbs.forEach(fb=>{
+        (FEEDBACK_QUESTIONS[p.role]||[]).forEach(q=>{
+          const v = fb.data[q.k];
+          if(v) line(`   ${q.l}: ${v}`, {size:8});
+        });
+      });
+    }
+  });
+
+  doc.save(filename);
+  toast("PDF heruntergeladen ✓");
+}
+</script>
+</body>
+</html>
